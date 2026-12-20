@@ -1,15 +1,24 @@
-# NEXBOOST — Windows portable optimizer
+# NexBoost 2.0 — Central de desempenho Windows
 
-Windows 10/11 x64 WinForms app. The GitHub Actions workflow compiles a self-contained single-file EXE, so the destination PC does not need the .NET SDK/runtime installed.
+Aplicativo portátil para Windows 10/11 x64, com interface WinForms em português.
 
-## Build
+## Funcionalidades
 
-The current source includes fixes for instance-member access in the diagnostic tools.
-Open Actions > Build NEXBOOST portable EXE > Run workflow. Download the `NexBoost-Windows-x64` artifact from the completed run and copy `NexBoost.exe` to your USB drive.
+- Painel lateral permanente: Visão geral, Drivers, Ferramentas, Diagnóstico e Relatórios.
+- Indicador circular de progresso baseado nas etapas reais de análise; 100% significa que as etapas terminaram, não que o PC está 100% saudável.
+- Monitoramento de CPU e RAM com gráficos, identificação da GPU e das unidades de armazenamento.
+- Diagnóstico de códigos PnP, armazenamento e eventos de desligamento; relatório exportável.
+- Busca de drivers pelo Windows Update. O usuário pode selecionar ofertas e confirmar a instalação, que exige permissões de administrador. A instalação pode exigir reinício manual.
+- Mais de 40 ferramentas e atalhos pesquisáveis. Não desativa Defender, Firewall, Windows Update ou serviços essenciais.
 
-## Notes
-- This is an initial functional build. Hardware sensors and SMART health depend on Windows drivers/controllers.
-- It does not invent SSD health percentages or precise bottleneck diagnoses from one reading.
-- Administrative Windows repairs request UAC.
-- It does not disable Defender, Firewall, Windows Update, or essential services.
-- Build output is for Windows x64, not ARM or 32-bit Windows.
+## Baixar o executável
+
+1. Abra **Actions** no GitHub.
+2. Selecione **Build NEXBOOST portable EXE** e a execução mais recente concluída com sucesso.
+3. Baixe o artefato **NexBoost-Windows-x64**, extraia o ZIP e execute `NexBoost.exe`.
+
+O build é autossuficiente: não é necessário instalar o .NET no PC de destino.
+
+## Limitações importantes
+
+Os códigos de dispositivos não provam que a causa é um driver. O Windows Update oferece somente as atualizações disponíveis para a configuração e políticas atuais; nenhum pacote de site externo é instalado. Um resultado parcial é informado explicitamente. O estado WMI do disco não é saúde SMART. SFC/DISM estão na aba Ferramentas. O boost seguro limpa temporários antigos e, sob confirmação separada, cache DNS; não promete ganho de FPS.
