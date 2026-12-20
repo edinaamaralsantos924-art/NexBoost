@@ -3,6 +3,8 @@
 Windows 10/11 x64 WinForms app. The GitHub Actions workflow compiles a self-contained single-file EXE, so the destination PC does not need the .NET SDK/runtime installed.
 
 ## Build
+
+The current source includes fixes for instance-member access in the diagnostic tools.
 Open Actions > Build NEXBOOST portable EXE > Run workflow. Download the `NexBoost-Windows-x64` artifact from the completed run and copy `NexBoost.exe` to your USB drive.
 
 ## Notes
