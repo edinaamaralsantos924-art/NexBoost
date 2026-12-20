@@ -91,12 +91,12 @@ public sealed class MainForm : Form
         main.Controls.Add(header,0,0);
         var heading = new Panel { Dock=DockStyle.Fill };
         var title=MakeLabel("Seu PC, sob controle.",25,true); title.Dock=DockStyle.Top; title.Height=42; heading.Controls.Add(title);
-        state.Text="●  INICIANDO MONITORAMENTO"; state.ForeColor=green; state.Font=new Font("Segoe UI",9,true); state.Dock=DockStyle.Top; state.Height=27; heading.Controls.Add(state);
+        state.Text="●  INICIANDO MONITORAMENTO"; state.ForeColor=green; state.Font=new Font("Segoe UI", 9, FontStyle.Bold); state.Dock=DockStyle.Top; state.Height=27; heading.Controls.Add(state);
         header.Controls.Add(heading,0,0);
         var actions = new FlowLayoutPanel { Dock=DockStyle.Fill, FlowDirection=FlowDirection.LeftToRight, WrapContents=false, Padding=new Padding(0,12,0,0), AutoSize=true };
         var refresh=new Button { Text="↻  Atualizar", Width=112, Height=40, BackColor=card2, ForeColor=Color.White, FlatStyle=FlatStyle.Flat, Margin=new Padding(5) };
         refresh.FlatAppearance.BorderColor=Color.FromArgb(52,65,82); refresh.Click+=(_,_)=>RefreshStats();
-        var boost=new Button { Text="⚡  BOOST SEGURO", Width=155, Height=40, BackColor=green, ForeColor=Color.FromArgb(7,20,16), FlatStyle=FlatStyle.Flat, Font=new Font("Segoe UI",9,true), Margin=new Padding(5) };
+        var boost=new Button { Text="⚡  BOOST SEGURO", Width=155, Height=40, BackColor=green, ForeColor=Color.FromArgb(7,20,16), FlatStyle=FlatStyle.Flat, Font=new Font("Segoe UI", 9, FontStyle.Bold), Margin=new Padding(5) };
         boost.Click+=(_,_)=>SafeBoost(); actions.Controls.Add(refresh); actions.Controls.Add(boost); header.Controls.Add(actions,1,0);
 
         pages = new TabControl { Dock=DockStyle.Fill, Appearance=TabAppearance.FlatButtons, ItemSize=new Size(0,1), SizeMode=TabSizeMode.Fixed, Padding=new Point(0,0) };
@@ -141,7 +141,7 @@ public sealed class MainForm : Form
 
         var diagLayout=new TableLayoutPanel { Dock=DockStyle.Fill, RowCount=2, ColumnCount=1, BackColor=bg, Padding=new Padding(4,12,4,4) };
         diagLayout.RowStyles.Add(new RowStyle(SizeType.Absolute,55)); diagLayout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        var diagButton=new Button { Text="▶  EXECUTAR DIAGNÓSTICO COMPLETO", Dock=DockStyle.Fill, BackColor=green, ForeColor=Color.Black, FlatStyle=FlatStyle.Flat, Font=new Font("Segoe UI",10,true) };
+        var diagButton=new Button { Text="▶  EXECUTAR DIAGNÓSTICO COMPLETO", Dock=DockStyle.Fill, BackColor=green, ForeColor=Color.Black, FlatStyle=FlatStyle.Flat, Font=new Font("Segoe UI", 10, FontStyle.Bold) };
         diagButton.Click+=(_,_)=>RunDiagnostics(); diagLayout.Controls.Add(diagButton,0,0);
         log.Dock=DockStyle.Fill; log.Multiline=true; log.ReadOnly=true; log.ScrollBars=ScrollBars.Vertical; log.BackColor=card; log.ForeColor=Color.FromArgb(220,230,240); log.BorderStyle=BorderStyle.FixedSingle; log.Font=new Font("Consolas",10); diagLayout.Controls.Add(log,0,1); diagnostics.Controls.Add(diagLayout);
 
@@ -155,7 +155,7 @@ public sealed class MainForm : Form
     {
         var p=new Panel{Dock=DockStyle.Fill,BackColor=card,Margin=new Padding(6),Padding=new Padding(15)};
         var h=MakeLabel(heading,8,true,muted); h.Dock=DockStyle.Top; h.Height=24; p.Controls.Add(h);
-        value.Dock=DockStyle.Top; value.Height=43; value.Font=new Font("Segoe UI",20,true); value.ForeColor=accent; value.AutoEllipsis=true; p.Controls.Add(value);
+        value.Dock=DockStyle.Top; value.Height=43; value.Font=new Font("Segoe UI", 20, FontStyle.Bold); value.ForeColor=accent; value.AutoEllipsis=true; p.Controls.Add(value);
         sub.Dock=DockStyle.Fill; sub.Font=new Font("Segoe UI",8.5f); sub.ForeColor=muted; sub.AutoEllipsis=true; p.Controls.Add(sub);
         sub.Text=hint; return p;
     }
