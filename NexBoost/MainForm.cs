@@ -6,7 +6,7 @@ using System.Security.Principal;
 
 namespace NexBoost;
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     private static readonly Color Bg = Color.FromArgb(13, 18, 30);
     private static readonly Color Side = Color.FromArgb(17, 23, 37);
@@ -66,7 +66,7 @@ public sealed class MainForm : Form
         };
         timer.Tick += async (_, _) => await RefreshStatsAsync();
         FormClosing += (_, e) => {
-            if (busy) { e.Cancel = true; MessageBox.Show(this, "Aguarde a operação terminar antes de fechar o NexBoost."); }
+            if (busy || hunterLoading || hunterInstalling) { e.Cancel = true; MessageBox.Show(this, "Aguarde a operação terminar antes de fechar o NexBoost."); }
             else { closing = true; timer.Stop(); }
         };
         FormClosed += (_, _) => { timer.Dispose(); if (!sampling) cpuCounter?.Dispose(); };
@@ -102,13 +102,13 @@ public sealed class MainForm : Form
     private void BuildUi()
     {
         var root = Grid(2, 1, Bg); FixedCol(root, 222); Col(root, 100); FillRow(root); Controls.Add(root);
-        var side = Grid(1, 10, Side, new Padding(16, 24, 16, 16)); Col(side, 100);
-        Row(side, 40); Row(side, 34); Row(side, 28); for (int i = 0; i < 5; i++) Row(side, 53); FillRow(side); Row(side, 66);
+        var side = Grid(1, 11, Side, new Padding(16, 24, 16, 16)); Col(side, 100);
+        Row(side, 40); Row(side, 34); Row(side, 28); for (int i = 0; i < 6; i++) Row(side, 48); FillRow(side); Row(side, 66);
         root.Controls.Add(side, 0, 0);
         side.Controls.Add(Label("NEXBOOST", 24, true, Accent), 0, 0);
         side.Controls.Add(Label("CENTRAL DE DESEMPENHO", 8, true, Muted), 0, 1);
         side.Controls.Add(Label("NAVEGAÇÃO", 9, true, Muted), 0, 2);
-        var items = new[] { ("Visão geral", "▦"), ("Drivers", "⇩"), ("Ferramentas", "⚙"), ("Diagnóstico", "◉"), ("Relatórios", "▤") };
+        var items = new[] { ("Visão geral", "▦"), ("Caçador de drivers", "⇩"), ("Windows Update", "↻"), ("Ferramentas", "⚙"), ("Diagnóstico", "◉"), ("Relatórios", "▤") };
         for (int i = 0; i < items.Length; i++)
         {
             var item = items[i];
@@ -118,7 +118,7 @@ public sealed class MainForm : Form
         }
         var footer = Grid(1, 2, Side); Col(footer, 100); Row(footer, 25); FillRow(footer);
         StyleLabel(adminLabel, 9, true, Accent, IsAdmin ? "●  Administrador" : "●  Modo padrão");
-        footer.Controls.Add(adminLabel, 0, 0); footer.Controls.Add(Label("Windows • NexBoost 2.0", 9, false, Muted), 0, 1); side.Controls.Add(footer, 0, 9);
+        footer.Controls.Add(adminLabel, 0, 0); footer.Controls.Add(Label("Windows • NexBoost 2.1", 9, false, Muted), 0, 1); side.Controls.Add(footer, 0, 10);
 
         var main = Grid(1, 2, Bg, new Padding(22, 16, 10, 10)); Col(main, 100); Row(main, 78); FillRow(main); root.Controls.Add(main, 1, 0);
         var header = Grid(2, 2, Bg); Col(header, 100); FixedCol(header, 175); Row(header, 42); Row(header, 25);
@@ -129,7 +129,8 @@ public sealed class MainForm : Form
         header.Controls.Add(liveStatus, 1, 0); header.SetRowSpan(liveStatus, 2); main.Controls.Add(header, 0, 0);
         main.Controls.Add(pageHost, 0, 1);
         AddPage("Visão geral", BuildDashboard());
-        AddPage("Drivers", BuildDrivers());
+        AddPage("Caçador de drivers", BuildDriverHunter());
+        AddPage("Windows Update", BuildDrivers());
         AddPage("Ferramentas", BuildTools());
         AddPage("Diagnóstico", BuildDiagnostics());
         AddPage("Relatórios", BuildReports());
@@ -147,11 +148,13 @@ public sealed class MainForm : Form
         pageTitle.Text = name;
         pageSubtitle.Text = name switch {
             "Visão geral" => "Monitore e verifique seu PC em um só lugar.",
-            "Drivers" => "Dispositivos com erros e atualizações do Windows Update.",
+            "Caçador de drivers" => "Identifique hardware, pesquise fontes na internet e instale pacotes INF.",
+            "Windows Update" => "Busca e instalação pelo serviço do Windows, uma das fontes de drivers.",
             "Ferramentas" => "Atalhos, manutenção e recursos do Windows.",
             "Diagnóstico" => "Resultado detalhado das verificações.",
             _ => "Consulte e exporte o último diagnóstico."
         };
+        if (name == "Caçador de drivers" && !hunterLoaded && !hunterLoading) _ = LoadHunterAsync();
     }
     private static Panel ScrollPage(TableLayoutPanel content, int height)
     {
@@ -170,10 +173,10 @@ public sealed class MainForm : Form
         StyleLabel(scanHeadline, 22, true, Ink, "Pronto para verificar"); detail.Controls.Add(scanHeadline, 0, 1);
         StyleLabel(scanDetail, 10, false, Muted, "Analise dispositivos, armazenamento, eventos e drivers."); detail.Controls.Add(scanDetail, 0, 2);
         StyleLabel(scanSummary, 10, true, Blue, "Nenhuma análise executada"); detail.Controls.Add(scanSummary, 0, 3);
-        var actions = Grid(2, 1, Card); Col(actions, 53); Col(actions, 47); FillRow(actions);
+        var actions = Grid(3, 1, Card); Col(actions, 38); Col(actions, 35); Col(actions, 27); FillRow(actions);
         StyleButton(scanButton, "Iniciar verificação", true); scanButton.Click += async (_, _) => await RunScanAsync();
         StyleButton(boostButton, "Boost seguro"); boostButton.Click += (_, _) => RunTool("Boost seguro", SafeBoost);
-        actions.Controls.Add(scanButton, 0, 0); actions.Controls.Add(boostButton, 1, 0);
+        actions.Controls.Add(scanButton, 0, 0); actions.Controls.Add(ActionButton("Caçar drivers", (_, _) => SwitchPage("Caçador de drivers")), 1, 0); actions.Controls.Add(boostButton, 2, 0);
         detail.Controls.Add(actions, 0, 4); hero.Controls.Add(detail, 1, 0);
         grid.Controls.Add(hero, 0, 0); grid.SetColumnSpan(hero, 4);
         grid.Controls.Add(Metric("PROCESSADOR", cpu, cpuSub, Accent), 0, 1);
@@ -313,7 +316,7 @@ public sealed class MainForm : Form
     }
     private async Task RunScanAsync()
     {
-        if (busy) return;
+        if (busy || hunterInstalling) return;
         SetBusy(true); deviceIssues.Items.Clear(); updates.Items.Clear();
         scanSummary.Text = "Análise em execução…"; scanSummary.ForeColor = Blue;
         SetProgress(0, "Iniciando análise", "Verificando o computador…");
@@ -327,7 +330,7 @@ public sealed class MainForm : Form
             string summary = $"{result.DeviceIssues.Count} erro(s) de dispositivo • {result.Offers.Count} driver(s) oferecido(s)";
             diagnosticLog.Text = report.Text = result.Report;
             scanSummary.Text = summary; scanSummary.ForeColor = result.Warnings > 0 || result.DeviceIssues.Count > 0 ? Amber : Accent;
-            SetProgress(100, result.Warnings > 0 ? "Análise parcial concluída" : "Análise concluída", result.Warnings > 0 ? "Algumas verificações tiveram limitações. Consulte Diagnóstico." : "Consulte Drivers e Diagnóstico para ver os resultados.");
+            SetProgress(100, result.Warnings > 0 ? "Análise parcial concluída" : "Análise concluída", result.Warnings > 0 ? "Algumas verificações tiveram limitações. Consulte Diagnóstico." : "Consulte Caçador de drivers, Windows Update e Diagnóstico.");
             driverStatus.Text = summary + (result.UpdateScanOk ? "" : " • Windows Update indisponível ou parcial.");
         }
         catch (Exception ex)
@@ -339,7 +342,7 @@ public sealed class MainForm : Form
     }
     private async Task InstallSelectedAsync()
     {
-        if (busy) return;
+        if (busy || hunterInstalling) return;
         var selected = updates.CheckedItems.Cast<DriverOffer>().ToArray(); if (selected.Length == 0) return;
         if (!IsAdmin)
         {
@@ -358,7 +361,7 @@ public sealed class MainForm : Form
         {
             var result = await Task.Run(() => SystemScanner.Install(selected, progress));
             diagnosticLog.AppendText(Environment.NewLine + Environment.NewLine + result.Report); report.Text = diagnosticLog.Text;
-            updates.Items.Clear(); scanSummary.Text = result.Headline; scanSummary.ForeColor = result.Errors > 0 ? Amber : Accent;
+            updates.Items.Clear(); hunterLoaded = false; scanSummary.Text = result.Headline; scanSummary.ForeColor = result.Errors > 0 ? Amber : Accent;
             SetProgress(100, result.Headline, result.Reboot ? "Reinicialização necessária. Salve seu trabalho e reinicie manualmente." : "Faça uma nova verificação para atualizar os resultados.");
             driverStatus.Text = result.Headline + (result.Reboot ? " • Reinicialização necessária." : " • Verifique novamente.");
         }
@@ -467,7 +470,7 @@ public sealed class MainForm : Form
     }
     private void RunTool(string name, Action action)
     {
-        if (busy) { MessageBox.Show(this, "Aguarde a verificação ou instalação terminar."); return; }
+        if (busy || hunterInstalling) { MessageBox.Show(this, "Aguarde a verificação ou instalação terminar."); return; }
         try { action(); } catch (Exception ex) { MessageBox.Show(this, $"Não foi possível executar {name}.\n{ex.Message}", "NexBoost", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 }
