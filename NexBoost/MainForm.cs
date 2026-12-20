@@ -82,12 +82,12 @@ public sealed class MainForm : Form
         var sideBottom = new Panel { Dock = DockStyle.Bottom, Height = 76, BackColor = Color.FromArgb(17,30,38), Padding = new Padding(10) };
         var local = MakeLabel("●  FERRAMENTAS LOCAIS\n   Executadas no seu PC", 9, true, green); local.Dock=DockStyle.Fill; sideBottom.Controls.Add(local); sidebar.Controls.Add(sideBottom);
 
-        var main = new Panel { Dock=DockStyle.Fill, BackColor=bg, Padding=new Padding(20,16,20,16) };
+        var main = new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=bg, Padding=new Padding(20,16,20,16), ColumnCount=1, RowCount=2 };\n        main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute,88)); main.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         root.Controls.Add(main,1,0);
         var header = new TableLayoutPanel { Dock=DockStyle.Top, Height=88, ColumnCount=2, BackColor=bg };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        main.Controls.Add(header);
+        main.Controls.Add(header,0,0);
         var heading = new Panel { Dock=DockStyle.Fill };
         var title=MakeLabel("Seu PC, sob controle.",25,true); title.Dock=DockStyle.Top; title.Height=42; heading.Controls.Add(title);
         state.Text="●  INICIANDO MONITORAMENTO"; state.ForeColor=green; state.Font=new Font("Segoe UI",9,true); state.Dock=DockStyle.Top; state.Height=27; heading.Controls.Add(state);
@@ -99,7 +99,7 @@ public sealed class MainForm : Form
         boost.Click+=(_,_)=>SafeBoost(); actions.Controls.Add(refresh); actions.Controls.Add(boost); header.Controls.Add(actions,1,0);
 
         pages = new TabControl { Dock=DockStyle.Fill, Appearance=TabAppearance.FlatButtons, ItemSize=new Size(0,1), SizeMode=TabSizeMode.Fixed, Padding=new Point(0,0) };
-        pages.Multiline=true; main.Controls.Add(pages); pages.BringToFront();
+        pages.Multiline=true; main.Controls.Add(pages,0,1);
         var dashboard=new TabPage("Dashboard") { BackColor=bg, Padding=new Padding(0) };
         var tweaks=new TabPage("Otimizações") { BackColor=bg, Padding=new Padding(0) };
         var diagnostics=new TabPage("Diagnóstico") { BackColor=bg, Padding=new Padding(0) };
@@ -170,7 +170,7 @@ public sealed class MainForm : Form
         var p=InfoCard(heading);
         var sub=MakeLabel(subtitle,8,false,muted); sub.Dock=DockStyle.Top; sub.Height=23; p.Controls.Add(sub);
         var chart=new Panel{Dock=DockStyle.Fill,BackColor=card}; chart.Paint+=(_,e)=>DrawChart(e.Graphics,chart.ClientRectangle,values,accent);
-        p.Controls.Add(chart); chart.BringToFront(); return p;
+        p.Controls.Add(chart); return p;
     }
 
     private void DrawChart(Graphics g,Rectangle bounds,List<float> values,Color accent)
