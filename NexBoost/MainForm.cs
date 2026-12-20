@@ -152,7 +152,7 @@ public sealed class MainForm : Form
     }
 
     private sealed record ToolItem(string Name, Action Action);
-    private static List<ToolItem> Tools()
+    private List<ToolItem> Tools()
     {
         var list = new List<ToolItem>();
         void Add(string n, Action a) => list.Add(new ToolItem(n, a));
@@ -230,7 +230,7 @@ public sealed class MainForm : Form
         pages.SelectedIndex = 2;
     }
 
-    private static string UnexpectedCount()
+    private string UnexpectedCount()
     {
         try
         {
