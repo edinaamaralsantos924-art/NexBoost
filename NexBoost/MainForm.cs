@@ -82,7 +82,8 @@ public sealed class MainForm : Form
         var sideBottom = new Panel { Dock = DockStyle.Bottom, Height = 76, BackColor = Color.FromArgb(17,30,38), Padding = new Padding(10) };
         var local = MakeLabel("●  FERRAMENTAS LOCAIS\n   Executadas no seu PC", 9, true, green); local.Dock=DockStyle.Fill; sideBottom.Controls.Add(local); sidebar.Controls.Add(sideBottom);
 
-        var main = new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=bg, Padding=new Padding(20,16,20,16), ColumnCount=1, RowCount=2 };\n        main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute,88)); main.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        var main = new TableLayoutPanel { Dock=DockStyle.Fill, BackColor=bg, Padding=new Padding(20,16,20,16), ColumnCount=1, RowCount=2 };
+        main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100)); main.RowStyles.Add(new RowStyle(SizeType.Absolute,88)); main.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         root.Controls.Add(main,1,0);
         var header = new TableLayoutPanel { Dock=DockStyle.Top, Height=88, ColumnCount=2, BackColor=bg };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
